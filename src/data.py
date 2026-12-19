@@ -184,8 +184,29 @@ def write_eda_findings(df, output_path):
         "\n".join(report), encoding="utf-8"
     )
 
+# Task A5 - Data cleaning
 
-# Execute Tasks A3 and A4
+def clean_orders(df):
+    df = df.drop_duplicates().copy()
+
+    df["order_date"] = pd.to_datetime(
+        df["order_date"], format="%d-%m-%Y"
+    )
+
+    for column in ["restaurant_rating", "customer_age"]:
+        df[column] = df[column].fillna(df[column].median())
+
+    q1 = df["order_value_inr"].quantile(0.25)
+    q3 = df["order_value_inr"].quantile(0.75)
+    iqr = q3 - q1
+
+    upper = q3 + 1.5 * iqr
+
+    df["is_high_value_order"] = df["order_value_inr"] > upper
+
+    return df
+
+# Execute Tasks A3, A4 and A5
 
 if __name__ == "__main__":
     orders = read_orders(RAW_DIR / "orders.csv")
@@ -202,3 +223,29 @@ if __name__ == "__main__":
 
     write_eda_findings(orders, DOCS_DIR / "eda_findings.md")
     print("EDA report generated successfully.")
+
+
+    cleaned_orders = clean_orders(orders)
+
+    cleaned_orders.to_csv(
+        PROCESSED_DIR / "orders_clean.csv", index=False
+    )
+
+    print("Cleaned dataset saved successfully.")
+
+    with open(DOCS_DIR / "data_audit.md", "a", encoding="utf-8") as f:
+        f.write(
+            "\n\n## A5 - Data cleaning decisions\n\n"
+            "- Exact duplicate rows removed, keeping the first occurrence.\n"
+            "- Order dates converted using the explicit DD-MM-YYYY format.\n"
+            "- Missing restaurant ratings filled with the median rating.\n"
+            "- Missing customer ages filled with the median age.\n"
+            "- Median imputation reduces sensitivity to extreme values.\n"
+            "- High-value orders flagged using Q3 + 1.5 * IQR instead of deleting them.\n"
+            "- Raw dataset preserved without modification.\n\n"
+            f"- Rows after cleaning: {len(cleaned_orders)}\n"
+            f"- Missing values remaining: {cleaned_orders.isna().sum().sum()}\n"
+            f"- Unique orders: {cleaned_orders['order_id'].nunique()}\n"
+            f"- High-value orders flagged: {cleaned_orders['is_high_value_order'].sum()}\n"
+        )
+

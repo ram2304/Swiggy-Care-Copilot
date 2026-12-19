@@ -56,3 +56,18 @@
 - Duplicate rows will be removed in Task A5.
 - Missing restaurant ratings and customer ages will be handled in Task A5.
 - Raw data is preserved without modification.
+
+## A5 - Data cleaning decisions
+
+- Exact duplicate rows removed, keeping the first occurrence.
+- Order dates converted using the explicit DD-MM-YYYY format.
+- Missing restaurant ratings filled with the median rating.
+- Missing customer ages filled with the median age.
+- Median imputation reduces sensitivity to extreme values.
+- High-value orders flagged using Q3 + 1.5 * IQR instead of deleting them.
+- Raw dataset preserved without modification.
+
+- Rows after cleaning: 4000
+- Missing values remaining: 0
+- Unique orders: 4000
+- High-value orders flagged: 410

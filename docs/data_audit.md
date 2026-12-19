@@ -1,30 +1,16 @@
-# Part A - Data Audit
+# Data Audit
 
-## 1. Dataset overview
+## Dataset overview
 
-This dataset is synthetic and was generated using the original capstone generator with seed 2604.
+- Rows: 4080
+- Columns: 21
+- Exact duplicate rows: 80
+- Unique orders: 4000
+- Unique customers: 1048
 
-| Metric | Value |
-|---|---:|
-| Raw rows | 4080 |
-| Columns | 21 |
-| Exact duplicate rows | 80 |
-| Unique orders | 4000 |
-| Distinct customers | 1048 |
-| Refund requests | 427 |
-| Refund rate | 10.675% |
+## Column types and missing values
 
-## 2. Software versions
-
-| Software | Version |
-|---|---|
-| Python | 3.11.18 |
-| NumPy | 2.4.6 |
-| Pandas | 3.1.2 |
-
-## 3. Column data types and missing values
-
-| Column               | Data type   |   Missing values |
+|                      | Data type   |   Missing values |
 |:---------------------|:------------|-----------------:|
 | order_id             | str         |                0 |
 | customer_id          | str         |                0 |
@@ -48,7 +34,7 @@ This dataset is synthetic and was generated using the original capstone generato
 | avg_order_value_inr  | int64       |                0 |
 | refund_requested     | int64       |                0 |
 
-## 4. Numeric descriptive statistics
+## Numeric descriptive statistics
 
 |                      |     count |     mean |      std |      min |      25% |      50% |      75% |       max |
 |:---------------------|----------:|---------:|---------:|---------:|---------:|---------:|---------:|----------:|
@@ -65,19 +51,8 @@ This dataset is synthetic and was generated using the original capstone generato
 | avg_order_value_inr  | 4080.0000 | 370.7203 | 184.1743 | 156.0000 | 262.0000 | 298.5000 | 355.0000 |  963.0000 |
 | refund_requested     | 4080.0000 |   0.1069 |   0.3090 |   0.0000 |   0.0000 |   0.0000 |   0.0000 |    1.0000 |
 
-## 5. Initial data quality observations
+## Observations
 
-- The raw dataset contains 80 exact duplicate rows.
-- Restaurant rating contains 169 missing values.
-- Customer age contains 195 missing values.
-- Order dates require explicit datetime conversion.
-- Order values require outlier analysis.
-- The raw dataset must remain unchanged.
-
-## 6. Cleaning decisions
-
-Pending Task A5 implementation and validation.
-
-## 7. Feature engineering decisions
-
-Pending Task A6 implementation and validation.
+- Duplicate rows will be removed in Task A5.
+- Missing restaurant ratings and customer ages will be handled in Task A5.
+- Raw data is preserved without modification.

@@ -53,8 +53,8 @@
 
 ## Observations
 
-- Duplicate rows will be removed in Task A5.
-- Missing restaurant ratings and customer ages will be handled in Task A5.
+- Duplicate rows are handled by the A5 cleaning function.
+- Missing restaurant ratings and customer ages are handled using median imputation in A5.
 - Raw data is preserved without modification.
 
 ## A5 - Data cleaning decisions
@@ -71,3 +71,23 @@
 - Missing values remaining: 0
 - Unique orders: 4000
 - High-value orders flagged: 410
+
+
+## A6 - Feature engineering decisions
+
+- Extracted month, day of week and weekend indicators.
+- Calculated delay_min as actual delivery minus promised ETA.
+- Calculated delay_ratio as delay divided by promised ETA.
+- Calculated value_per_item as order value divided by item count.
+- Distance bands: Short (0-3 km), Medium (>3-6 km), Long (>6 km).
+- Membership encoded as Basic=0, Silver=1 and Gold=2.
+- Alphabetical encoding would place Gold before Silver, which does not reflect the actual membership hierarchy. Ordinal encoding preserves the meaningful ranking Basic < Silver < Gold.
+- One-hot encoded city tier, cuisine, payment mode and weather.
+- Fixed categories ensure consistent single-order predictions.
+- Original identifiers and refund target are retained.
+- Scaling is deferred until model training to avoid data leakage.
+- Cleaning and customer segmentation use the full dataset as a project simplification. In production, learned preprocessing should be fitted on training data only.
+
+- Feature dataset rows: 4000
+- Feature dataset columns: 40
+- Missing values: 0

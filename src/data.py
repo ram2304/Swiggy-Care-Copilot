@@ -57,9 +57,9 @@ def write_data_audit(df, output_path):
         "",
         "## Observations",
         "",
-        "- Duplicate rows will be removed in Task A5.",
+        "- Duplicate rows are handled by the A5 cleaning function.",
         "- Missing restaurant ratings and customer ages "
-        "will be handled in Task A5.",
+        "are handled using median imputation in A5.",
         "- Raw data is preserved without modification."
     ]
 

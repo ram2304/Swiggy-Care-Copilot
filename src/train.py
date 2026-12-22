@@ -1,4 +1,4 @@
-from pathlib import Path
+﻿from pathlib import Path
 import pandas as pd
 
 from sklearn.linear_model import LogisticRegression
@@ -11,6 +11,8 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score, confusion_matrix
 from sklearn.model_selection import StratifiedKFold, cross_val_score
 from sklearn.pipeline import make_pipeline
+from sklearn.model_selection import GridSearchCV
+from sklearn.model_selection import RandomizedSearchCV
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 PROCESSED_DIR = ROOT_DIR / "data" / "processed"
@@ -237,12 +239,146 @@ if __name__ == "__main__":
     print("\nOverfitting analysis:")
     print(cv_results.round(4).to_string(index=False))
 
+    # B5 - Random Forest hyperparameter tuning
+    rf_params = {
+        "max_depth": [3, 5, 10],
+        "min_samples_leaf": [2, 5, 10]
+    }
+
+    rf_grid = GridSearchCV(
+        estimator=RandomForestClassifier(
+            oob_score=True,
+            random_state=42
+        ),
+        param_grid=rf_params,
+        cv=cv,
+        scoring="roc_auc",
+        n_jobs=-1
+    )
+
+    rf_grid.fit(X_train, y_train)
+
+    rf_tuned = rf_grid.best_estimator_
+
+    rf_tuned_pred = rf_tuned.predict(X_test)
+    rf_tuned_prob = rf_tuned.predict_proba(X_test)[:, 1]
+
+    print("\nRandom Forest GridSearchCV results:")
+    print("Combinations:", len(rf_grid.cv_results_["params"]))
+    print("Best parameters:", rf_grid.best_params_)
+    print("Best CV ROC-AUC:", rf_grid.best_score_)
+
+    print("\nTuned Random Forest test results:")
+    print("Accuracy:", accuracy_score(y_test, rf_tuned_pred))
+    print("Precision:", precision_score(
+        y_test, rf_tuned_pred, zero_division=0
+    ))
+    print("Recall:", recall_score(y_test, rf_tuned_pred))
+    print("F1-score:", f1_score(y_test, rf_tuned_pred))
+    print("ROC-AUC:", roc_auc_score(y_test, rf_tuned_prob))
+
+    print("\nConfusion matrix:")
+    print(confusion_matrix(y_test, rf_tuned_pred))
+
+    # B5 - XGBoost hyperparameter tuning
+    xgb_params = {
+        "max_depth": [2, 3, 5],
+        "learning_rate": [0.01, 0.05, 0.1],
+        "n_estimators": [50, 100, 200],
+        "subsample": [0.7, 0.8, 1.0]
+    }
+
+    xgb_search = RandomizedSearchCV(
+        estimator=XGBClassifier(
+            random_state=42,
+            eval_metric="logloss",
+            n_jobs=1
+        ),
+        param_distributions=xgb_params,
+        n_iter=15,
+        cv=cv,
+        scoring="roc_auc",
+        random_state=42,
+        n_jobs=-1
+    )
+
+    xgb_search.fit(X_train, y_train)
+
+    xgb_tuned = xgb_search.best_estimator_
+
+    xgb_tuned_pred = xgb_tuned.predict(X_test)
+    xgb_tuned_prob = xgb_tuned.predict_proba(X_test)[:, 1]
+
+    print("\nXGBoost RandomizedSearchCV results:")
+    print("Combinations:", len(xgb_search.cv_results_["params"]))
+    print("Best parameters:", xgb_search.best_params_)
+    print("Best CV ROC-AUC:", xgb_search.best_score_)
+
+    print("\nTuned XGBoost test results:")
+    print("Accuracy:", accuracy_score(y_test, xgb_tuned_pred))
+    print("Precision:", precision_score(
+        y_test, xgb_tuned_pred, zero_division=0
+    ))
+    print("Recall:", recall_score(y_test, xgb_tuned_pred))
+    print("F1-score:", f1_score(y_test, xgb_tuned_pred))
+    print("ROC-AUC:", roc_auc_score(y_test, xgb_tuned_prob))
+
+    print("\nConfusion matrix:")
+    print(confusion_matrix(y_test, xgb_tuned_pred))
+
+    # B5 - Champion model selection
+    candidate_scores = {
+        "Logistic Regression": cv_results.loc[
+            cv_results["Model"] == "Logistic Regression",
+            "Mean ROC-AUC"
+        ].iloc[0],
+        "Random Forest": cv_results.loc[
+            cv_results["Model"] == "Random Forest",
+            "Mean ROC-AUC"
+        ].iloc[0],
+        "XGBoost": cv_results.loc[
+            cv_results["Model"] == "XGBoost",
+            "Mean ROC-AUC"
+        ].iloc[0],
+        "Tuned Random Forest": rf_grid.best_score_,
+        "Tuned XGBoost": xgb_search.best_score_
+    }
+
+    candidates = {
+        "Logistic Regression": make_pipeline(scaler, lr),
+        "Random Forest": rf,
+        "XGBoost": xgb,
+        "Tuned Random Forest": rf_tuned,
+        "Tuned XGBoost": xgb_tuned
+    }
+
+    champion_name = max(
+        candidate_scores, key=candidate_scores.get
+    )
+
+    champion = candidates[champion_name]
+
+    champion_prob = champion.predict_proba(X_test)[:, 1]
+
+    print("\nChampion model selection:")
+
+    for name, score in candidate_scores.items():
+        print(f"{name}: {score:.4f}")
+
+    print("Champion model:", champion_name)
+    print("Champion CV ROC-AUC:",
+          round(candidate_scores[champion_name], 4))
+    print("Champion test ROC-AUC:",
+          round(roc_auc_score(y_test, champion_prob), 4))
+
     # Compare all classification models
     results = {
         "Baseline": (y_pred, y_prob),
         "Logistic Regression": (lr_pred, lr_prob),
         "Random Forest": (rf_pred, rf_prob),
-        "XGBoost": (xgb_pred, xgb_prob)
+        "XGBoost": (xgb_pred, xgb_prob),
+        "Tuned Random Forest": (rf_tuned_pred, rf_tuned_prob),
+        "Tuned XGBoost": (xgb_tuned_pred, xgb_tuned_prob)
     }
 
     comparison = []
@@ -329,7 +465,7 @@ if __name__ == "__main__":
         "- Logistic Regression has a small train-CV gap.",
         "- Random Forest and XGBoost show substantial overfitting.",
         "- All trained classifiers have relatively low refund recall.",
-        "- Hyperparameter tuning and threshold selection are pending.",
+        "- Hyperparameter tuning results are presented in B5.",
         "",
         "### Limitations",
         "",
@@ -337,6 +473,48 @@ if __name__ == "__main__":
         "- Delivery information must be available at prediction time.",
         ""
     ]
+
+    # B5 - Hyperparameter tuning report
+    tuning_results = pd.DataFrame({
+        "Model": list(candidate_scores.keys()),
+        "CV ROC-AUC": list(candidate_scores.values())
+    })
+
+    report.extend([
+        "## B5 - Hyperparameter Tuning",
+        "",
+        "### Random Forest GridSearchCV",
+        "",
+        f"- Search space: {rf_params}",
+        "- Parameter combinations: 9",
+        f"- Best parameters: {rf_grid.best_params_}",
+        f"- Best CV ROC-AUC: {rf_grid.best_score_:.4f}",
+        "",
+        "### XGBoost RandomizedSearchCV",
+        "",
+        f"- Search space: {xgb_params}",
+        "- Random combinations: 15",
+        f"- Best parameters: {xgb_search.best_params_}",
+        f"- Best CV ROC-AUC: {xgb_search.best_score_:.4f}",
+        "",
+        "### Champion model comparison",
+        "",
+        tuning_results.to_markdown(
+            index=False, floatfmt=".4f"
+        ),
+        "",
+        f"- Champion model: {champion_name}",
+        f"- Champion CV ROC-AUC: "
+        f"{candidate_scores[champion_name]:.4f}",
+        f"- Champion test ROC-AUC: "
+        f"{roc_auc_score(y_test, champion_prob):.4f}",
+        "- ROC-AUC was selected due to class imbalance.",
+        "- Both searches used five-fold stratified CV.",
+        "- Hyperparameter tuning used training data only.",
+        "- Champion selection used CV scores, not test scores.",
+        "- Threshold optimization is pending.",
+        ""
+    ])
 
     report_path = ROOT_DIR / "docs" / "modelling_report.md"
 

@@ -75,6 +75,8 @@ K = 3 was selected because it has the highest silhouette score and a clear elbow
 | Logistic Regression |     0.9137 |      0.9000 |   0.2118 |     0.3429 |    0.7898 |
 | Random Forest       |     0.9125 |      0.9412 |   0.1882 |     0.3137 |    0.7421 |
 | XGBoost             |     0.9050 |      0.6452 |   0.2353 |     0.3448 |    0.7114 |
+| Tuned Random Forest |     0.9125 |      1.0000 |   0.1765 |     0.3000 |    0.7845 |
+| Tuned XGBoost       |     0.9150 |      0.9474 |   0.2118 |     0.3462 |    0.7941 |
 
 ### Confusion matrices
 
@@ -84,6 +86,8 @@ K = 3 was selected because it has the highest silhouette score and a clear elbow
 | Logistic Regression |  713 |    2 |   67 |   18 |
 | Random Forest       |  714 |    1 |   69 |   16 |
 | XGBoost             |  704 |   11 |   65 |   20 |
+| Tuned Random Forest |  715 |    0 |   70 |   15 |
+| Tuned XGBoost       |  714 |    1 |   67 |   18 |
 
 ## B4 - Ensembles and Cross-validation
 
@@ -107,9 +111,44 @@ K = 3 was selected because it has the highest silhouette score and a clear elbow
 - Logistic Regression has a small train-CV gap.
 - Random Forest and XGBoost show substantial overfitting.
 - All trained classifiers have relatively low refund recall.
-- Hyperparameter tuning and threshold selection are pending.
+- Hyperparameter tuning results are presented in B5.
 
 ### Limitations
 
 - Cleaning and segmentation were performed before splitting.
 - Delivery information must be available at prediction time.
+
+## B5 - Hyperparameter Tuning
+
+### Random Forest GridSearchCV
+
+- Search space: {'max_depth': [3, 5, 10], 'min_samples_leaf': [2, 5, 10]}
+- Parameter combinations: 9
+- Best parameters: {'max_depth': 5, 'min_samples_leaf': 10}
+- Best CV ROC-AUC: 0.7580
+
+### XGBoost RandomizedSearchCV
+
+- Search space: {'max_depth': [2, 3, 5], 'learning_rate': [0.01, 0.05, 0.1], 'n_estimators': [50, 100, 200], 'subsample': [0.7, 0.8, 1.0]}
+- Random combinations: 15
+- Best parameters: {'subsample': 0.8, 'n_estimators': 50, 'max_depth': 2, 'learning_rate': 0.05}
+- Best CV ROC-AUC: 0.7736
+
+### Champion model comparison
+
+| Model               |   CV ROC-AUC |
+|:--------------------|-------------:|
+| Logistic Regression |       0.7625 |
+| Random Forest       |       0.7356 |
+| XGBoost             |       0.7141 |
+| Tuned Random Forest |       0.7580 |
+| Tuned XGBoost       |       0.7736 |
+
+- Champion model: Tuned XGBoost
+- Champion CV ROC-AUC: 0.7736
+- Champion test ROC-AUC: 0.7941
+- ROC-AUC was selected due to class imbalance.
+- Both searches used five-fold stratified CV.
+- Hyperparameter tuning used training data only.
+- Champion selection used CV scores, not test scores.
+- Threshold optimization is pending.

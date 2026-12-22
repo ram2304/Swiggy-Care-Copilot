@@ -51,3 +51,51 @@ K = 3 was selected because it has the highest silhouette score and a clear elbow
 - data/processed/customer_segments.csv
 - data/processed/orders_model.csv
 - models/segmenter.pkl
+
+## B2 - Refund Risk Prediction
+
+### Dataset preparation
+
+- Total features: 39
+- Training orders: 3200
+- Testing orders: 800
+- Stratified 80/20 split with random_state=42.
+- Segment and distance band were one-hot encoded.
+- StandardScaler fitted only on training data.
+
+### Model performance
+
+| Model               |   Accuracy |   Precision |   Recall |   F1-score |   ROC-AUC |
+|:--------------------|-----------:|------------:|---------:|-----------:|----------:|
+| Baseline            |     0.8938 |      0.0000 |   0.0000 |     0.0000 |    0.5000 |
+| Logistic Regression |     0.9137 |      0.9000 |   0.2118 |     0.3429 |    0.7898 |
+
+### Confusion matrices
+
+Rows represent actual classes and columns predicted classes.
+
+**Baseline:**
+
+```text
+[[715   0]
+ [ 85   0]]
+```
+
+**Logistic Regression:**
+
+```text
+[[713   2]
+ [ 67  18]]
+```
+
+### Findings
+
+- Logistic Regression outperforms the baseline.
+- Accuracy alone is misleading due to class imbalance.
+- High precision but low recall indicates missed refund cases.
+- Threshold selection will be performed in a later task.
+
+### Limitations
+
+- Cleaning and customer segmentation were performed before the supervised train-test split.
+- Delivery-related features assume delivery information is available at prediction time.

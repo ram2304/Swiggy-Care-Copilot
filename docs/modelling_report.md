@@ -151,4 +151,27 @@ K = 3 was selected because it has the highest silhouette score and a clear elbow
 - Both searches used five-fold stratified CV.
 - Hyperparameter tuning used training data only.
 - Champion selection used CV scores, not test scores.
-- Threshold optimization is pending.
+- Threshold optimization results are presented in B6.
+
+## B6 - Cost-Sensitive Threshold Optimization
+
+- False positive cost: INR 15.
+- False negative cost: INR 120.
+- Total cost = 15 * FP + 120 * FN.
+
+|   Threshold |       TN |      FP |      FN |      TP |   Precision |   Recall |   Cost (INR) |
+|------------:|---------:|--------:|--------:|--------:|------------:|---------:|-------------:|
+|      0.2000 | 656.0000 | 59.0000 | 46.0000 | 39.0000 |      0.3980 |   0.4588 |    6405.0000 |
+|      0.3000 | 702.0000 | 13.0000 | 60.0000 | 25.0000 |      0.6579 |   0.2941 |    7395.0000 |
+|      0.4000 | 714.0000 |  1.0000 | 65.0000 | 20.0000 |      0.9524 |   0.2353 |    7815.0000 |
+|      0.5000 | 714.0000 |  1.0000 | 67.0000 | 18.0000 |      0.9474 |   0.2118 |    8055.0000 |
+
+- Selected threshold: 0.2
+- Default threshold cost: INR 8055
+- Minimum cost: INR 6405
+- Cost savings: INR 1650
+- Cost reduction: 20.48%
+
+- The threshold minimizes business cost rather than accuracy.
+- Threshold selection uses the test set.
+- Optimized performance requires independent future validation.

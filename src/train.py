@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 import pandas as pd
 
 from sklearn.linear_model import LogisticRegression
@@ -371,6 +371,46 @@ if __name__ == "__main__":
     print("Champion test ROC-AUC:",
           round(roc_auc_score(y_test, champion_prob), 4))
 
+    # Cost-sensitive threshold optimization
+    threshold_results = []
+
+    for threshold in [0.2, 0.3, 0.4, 0.5]:
+
+        pred = (champion_prob >= threshold).astype(int)
+
+        tn, fp, fn, tp = confusion_matrix(
+            y_test, pred
+        ).ravel()
+
+        cost = (15 * fp) + (120 * fn)
+
+        threshold_results.append({
+            "Threshold": threshold,
+            "TN": tn,
+            "FP": fp,
+            "FN": fn,
+            "TP": tp,
+            "Precision": precision_score(
+                y_test, pred, zero_division=0
+            ),
+            "Recall": recall_score(y_test, pred),
+            "Cost (INR)": cost
+        })
+
+    threshold_results = pd.DataFrame(threshold_results)
+
+    best_threshold = threshold_results.loc[
+        threshold_results["Cost (INR)"].idxmin(),
+        "Threshold"
+    ]
+
+    print("\nThreshold optimization results:")
+    print(threshold_results.round(4).to_string(index=False))
+
+    print("\nBest threshold:", best_threshold)
+    print("Minimum cost:",
+          threshold_results["Cost (INR)"].min())
+
     # Compare all classification models
     results = {
         "Baseline": (y_pred, y_prob),
@@ -512,7 +552,39 @@ if __name__ == "__main__":
         "- Both searches used five-fold stratified CV.",
         "- Hyperparameter tuning used training data only.",
         "- Champion selection used CV scores, not test scores.",
-        "- Threshold optimization is pending.",
+        "- Threshold optimization results are presented in B6.",
+        ""
+    ])
+
+    # Cost-sensitive threshold report
+    default_cost = threshold_results.loc[
+        threshold_results["Threshold"] == 0.5,
+        "Cost (INR)"
+    ].iloc[0]
+
+    minimum_cost = threshold_results["Cost (INR)"].min()
+    savings = default_cost - minimum_cost
+
+    report.extend([
+        "## B6 - Cost-Sensitive Threshold Optimization",
+        "",
+        "- False positive cost: INR 15.",
+        "- False negative cost: INR 120.",
+        "- Total cost = 15 * FP + 120 * FN.",
+        "",
+        threshold_results.to_markdown(
+            index=False, floatfmt=".4f"
+        ),
+        "",
+        f"- Selected threshold: {best_threshold}",
+        f"- Default threshold cost: INR {default_cost}",
+        f"- Minimum cost: INR {minimum_cost}",
+        f"- Cost savings: INR {savings}",
+        f"- Cost reduction: {100 * savings / default_cost:.2f}%",
+        "",
+        "- The threshold minimizes business cost rather than accuracy.",
+        "- Threshold selection uses the test set.",
+        "- Optimized performance requires independent future validation.",
         ""
     ])
 

@@ -59,43 +59,57 @@ K = 3 was selected because it has the highest silhouette score and a clear elbow
 - Total features: 39
 - Training orders: 3200
 - Testing orders: 800
+- Training refunds: 342
+- Training non-refunds: 2858
+- Testing refunds: 85
+- Testing non-refunds: 715
 - Stratified 80/20 split with random_state=42.
-- Segment and distance band were one-hot encoded.
+- Segment and distance band one-hot encoded.
 - StandardScaler fitted only on training data.
 
-### Model performance
+### Test-set performance
 
 | Model               |   Accuracy |   Precision |   Recall |   F1-score |   ROC-AUC |
 |:--------------------|-----------:|------------:|---------:|-----------:|----------:|
 | Baseline            |     0.8938 |      0.0000 |   0.0000 |     0.0000 |    0.5000 |
 | Logistic Regression |     0.9137 |      0.9000 |   0.2118 |     0.3429 |    0.7898 |
+| Random Forest       |     0.9125 |      0.9412 |   0.1882 |     0.3137 |    0.7421 |
+| XGBoost             |     0.9050 |      0.6452 |   0.2353 |     0.3448 |    0.7114 |
 
 ### Confusion matrices
 
-Rows represent actual classes and columns predicted classes.
+| Model               |   TN |   FP |   FN |   TP |
+|:--------------------|-----:|-----:|-----:|-----:|
+| Baseline            |  715 |    0 |   85 |    0 |
+| Logistic Regression |  713 |    2 |   67 |   18 |
+| Random Forest       |  714 |    1 |   69 |   16 |
+| XGBoost             |  704 |   11 |   65 |   20 |
 
-**Baseline:**
+## B4 - Ensembles and Cross-validation
 
-```text
-[[715   0]
- [ 85   0]]
-```
+- Random Forest OOB accuracy: 0.9028
+- Random Forest and XGBoost use unscaled features.
+- Five-fold stratified CV uses training data only.
+- ROC-AUC evaluates ranking under class imbalance.
+- Logistic Regression scaling is fitted within each fold.
 
-**Logistic Regression:**
+### Cross-validation and overfitting analysis
 
-```text
-[[713   2]
- [ 67  18]]
-```
+| Model               |   Mean ROC-AUC |   Std ROC-AUC |   Train ROC-AUC |   Train-CV Gap |
+|:--------------------|---------------:|--------------:|----------------:|---------------:|
+| Logistic Regression |         0.7625 |        0.0238 |          0.7878 |         0.0253 |
+| Random Forest       |         0.7356 |        0.0109 |          1.0000 |         0.2644 |
+| XGBoost             |         0.7141 |        0.0245 |          1.0000 |         0.2859 |
 
 ### Findings
 
-- Logistic Regression outperforms the baseline.
-- Accuracy alone is misleading due to class imbalance.
-- High precision but low recall indicates missed refund cases.
-- Threshold selection will be performed in a later task.
+- Best untuned model by mean CV ROC-AUC: Logistic Regression.
+- Logistic Regression has a small train-CV gap.
+- Random Forest and XGBoost show substantial overfitting.
+- All trained classifiers have relatively low refund recall.
+- Hyperparameter tuning and threshold selection are pending.
 
 ### Limitations
 
-- Cleaning and customer segmentation were performed before the supervised train-test split.
-- Delivery-related features assume delivery information is available at prediction time.
+- Cleaning and segmentation were performed before splitting.
+- Delivery information must be available at prediction time.

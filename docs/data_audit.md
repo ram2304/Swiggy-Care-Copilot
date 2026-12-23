@@ -91,3 +91,31 @@
 - Feature dataset rows: 4000
 - Feature dataset columns: 40
 - Missing values: 0
+
+
+## Additional cleaning justification
+
+High-value orders are retained because expensive orders can represent
+valid customer behaviour. Removing these rows would discard potentially
+useful information for refund risk prediction.
+
+## Reproducibility environment
+
+- Python: 3.11.18
+- NumPy: 2.4.6
+- Pandas: 3.1.2
+
+## Generated dataset counts
+
+- Raw order rows: 4080
+- Unique orders: 4000
+- Duplicate rows: 80
+- Unique customers: 1048
+- Refund requests among unique orders: 427
+- Refund rate: 10.675%
+- Support tickets: 900
+- Tickets per category: 150
+- Policy sections: 12
+
+The generated dataset counts match the reference counts provided in
+the capstone document.
